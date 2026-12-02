@@ -1,0 +1,80 @@
+@inject ISender Sender
+@inject ToastService Toasts
+
+<section class="panel form-stack" aria-busy="@_saving">
+    <header class="panel__header">
+        <h2 class="panel__title"><Icon Name="image" /> Icono de la página</h2>
+        <img src="@($"site-icon?v={_previewVersion}")" width="32" height="32" alt="Icono actual" />
+    </header>
+
+    <div class="field">
+        <label for="site-icon-upload">Cambiar el icono de la pestaña del navegador</label>
+        <InputFile @key="_previewVersion" id="site-icon-upload" class="input" OnChange="UploadAsync"
+                   accept=".png,.ico,image/png,image/vnd.microsoft.icon,image/x-icon"
+                   aria-describedby="site-icon-hint" disabled="@_saving" />
+        <p id="site-icon-hint" class="hint">PNG o ICO · máx. 256 KB · se guarda al seleccionar el archivo.</p>
+    </div>
+
+    @if (_error is not null)
+    {
+        <div class="alert alert-error" role="alert">@_error</div>
+    }
+
+    <div class="form-actions">
+        <button type="button" class="btn btn-secondary" @onclick="ResetAsync" disabled="@_saving">
+            Usar icono predeterminado
+        </button>
+    </div>
+</section>
+
+@code {
+    private bool _saving;
+    private string? _error;
+    private int _previewVersion;
+
+    private Task UploadAsync(InputFileChangeEventArgs args) => SaveAsync(args.File);
+
+    private Task ResetAsync() => SaveAsync(null);
+
+    private async Task SaveAsync(IBrowserFile? file)
+    {
+        _error = null;
+        _saving = true;
+
+        try
+        {
+            byte[]? content = null;
+            if (file is not null)
+            {
+                if (file.Size > UpdateSiteIconCommand.MaxBytes)
+                {
+                    _error = "El icono supera el máximo de 256 KB.";
+                    return;
+                }
+
+                content = new byte[(int)file.Size];
+                await using var stream = file.OpenReadStream(UpdateSiteIconCommand.MaxBytes);
+                await stream.ReadExactlyAsync(content);
+            }
+
+            var result = await Sender.Send(new UpdateSiteIconCommand(content));
+            if (result.IsFailure)
+            {
+                _error = result.Error.FieldErrors.Values.SelectMany(messages => messages).FirstOrDefault()
+                         ?? result.Error.Message;
+                return;
+            }
+
+            _previewVersion++;
+            Toasts.Success(file is null ? "Se restauró el icono predeterminado." : "El icono se guardó.");
+        }
+        catch (IOException)
+        {
+            _error = "No se pudo leer el archivo. Inténtalo de nuevo.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

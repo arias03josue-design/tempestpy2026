@@ -1,4 +1,4 @@
-# TEMPEST · Anime & Gaming Store
+# TEMPEST · Anime Store
 
 E-commerce de catálogo con cierre de ventas por **WhatsApp**, construido como **monolito modular** en
 **ASP.NET Core / Blazor Web App (.NET 10 LTS)** con **Clean Architecture + CQRS** en el backend,
@@ -86,6 +86,8 @@ El frontend nunca usa entidades ni EF Core: solo `ISender` y los DTOs de Applica
 `https://wa.me/{numero}?text={mensaje_codificado}`. El número y la plantilla se editan en
 **/admin → WhatsApp** (con vista previa en vivo). La plantilla admite `{producto}` y `{precio}`; el precio
 usa el mismo formato que la card. El número se normaliza (`+52 (55) 1234-5678` → `525512345678`).
+
+En **/admin → Apariencia** puedes subir un favicon PNG o ICO de hasta 256 KB. Se guarda en SQLite y puedes restaurar el icono predeterminado desde la misma pestaña.
 Mientras no haya número configurado, el botón aparece deshabilitado.
 
 ### Seguridad
@@ -112,8 +114,8 @@ Todas las claves se pueden sobrescribir con variables de entorno (`Seccion__Clav
 | `ConnectionStrings:Default` | `Data Source=data/tempest.db` | Ruta de SQLite (relativa a la raíz de contenido) |
 | `Storage:UploadsPath` | `wwwroot/uploads` | Carpeta de imágenes subidas |
 | `DataProtection:KeysPath` | `data/keys` | Claves que cifran las cookies |
-| `Store:Name` / `Store:Tagline` | `TEMPEST` / `Anime · Gaming Store` | Marca en la navbar |
-| `Store:Culture` | `es-MX` | Formato de precio (`es-CR` → ₡, `es-ES` → €, `es-CO`…) |
+| `Store:Name` / `Store:Tagline` | `TEMPEST` / `Anime Store` | Marca en la navbar |
+| `Store:Culture` | `es-MX` | Separadores, decimales y fechas. Los precios usan ₲. |
 | `Seed:AdminUsername` / `Seed:AdminPassword` | `admin` / `admin` | Usuario inicial (solo si no hay usuarios) |
 | `Seed:WhatsAppNumber` | vacío | Número inicial opcional |
 | `Seed:SampleProducts` | `true` | Catálogo de ejemplo en el primer arranque |

@@ -5,11 +5,20 @@ using Tempest.WebUI.Shared.Config;
 namespace Tempest.WebUI.Shared.Formatting;
 
 /// <summary>Formats prices with the store culture. The same text is used on the card and in the WhatsApp message.</summary>
-public sealed class PriceFormatter(IOptions<StoreOptions> options)
+public sealed class PriceFormatter
 {
-    public CultureInfo Culture { get; } = CultureInfo.GetCultureInfo(options.Value.Culture);
+    private readonly NumberFormatInfo _priceFormat;
 
-    public string Format(decimal price) => price.ToString("C", Culture);
+    public PriceFormatter(IOptions<StoreOptions> options)
+    {
+        Culture = CultureInfo.GetCultureInfo(options.Value.Culture);
+        _priceFormat = (NumberFormatInfo)Culture.NumberFormat.Clone();
+        _priceFormat.CurrencySymbol = "₲";
+    }
+
+    public CultureInfo Culture { get; }
+
+    public string Format(decimal price) => price.ToString("C", _priceFormat);
 
     public string FormatDate(DateTime utc) => utc.ToString("d MMM yyyy", Culture);
 }

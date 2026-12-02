@@ -47,5 +47,7 @@ public interface IStoreSettingsRepository
 {
     Task<StoreSettings?> GetAsync(CancellationToken cancellationToken);
 
+    Task<Guid?> GetSiteIconVersionAsync(CancellationToken cancellationToken);
+
     void Add(StoreSettings settings);
 }

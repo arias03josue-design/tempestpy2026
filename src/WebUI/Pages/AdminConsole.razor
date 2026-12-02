@@ -48,6 +48,9 @@
                     case AdminTab.WhatsApp:
                         <WhatsAppSettingsForm />
                         break;
+                    case AdminTab.Appearance:
+                        <SiteIconForm />
+                        break;
                     case AdminTab.Users:
                         <AdminUserListWidget />
                         break;
@@ -77,6 +80,7 @@
     {
         Products,
         WhatsApp,
+        Appearance,
         Users,
         Database,
         Security,
@@ -86,6 +90,7 @@
     [
         (AdminTab.Products, "Productos", "grid"),
         (AdminTab.WhatsApp, "WhatsApp", "whatsapp"),
+        (AdminTab.Appearance, "Apariencia", "image"),
         (AdminTab.Users, "Usuarios", "users"),
         (AdminTab.Database, "Base de datos", "database"),
         (AdminTab.Security, "Seguridad", "key"),

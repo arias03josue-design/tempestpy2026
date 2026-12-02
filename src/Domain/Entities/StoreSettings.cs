@@ -20,6 +20,10 @@ public sealed class StoreSettings : Entity<int>
 
     public DateTime? UpdatedAtUtc { get; private set; }
 
+    public byte[]? SiteIcon { get; private set; }
+
+    public Guid? SiteIconVersion { get; private set; }
+
     public bool IsWhatsAppConfigured => WhatsAppNumber is not null;
 
     public static StoreSettings CreateDefault(WhatsAppNumber? whatsAppNumber = null) => new()
@@ -37,5 +41,11 @@ public sealed class StoreSettings : Entity<int>
         WhatsAppNumber = number;
         MessageTemplate = template;
         UpdatedAtUtc = utcNow;
+    }
+
+    public void SetSiteIcon(byte[]? content)
+    {
+        SiteIcon = content;
+        SiteIconVersion = content is null ? null : Guid.NewGuid();
     }
 }

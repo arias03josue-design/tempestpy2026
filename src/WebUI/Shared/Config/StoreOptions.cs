@@ -9,9 +9,9 @@ public sealed class StoreOptions
 
     public string Name { get; set; } = "TEMPEST";
 
-    public string Tagline { get; set; } = "Anime · Gaming Store";
+    public string Tagline { get; set; } = "Anime Store";
 
-    /// <summary>Culture used to format prices (currency symbol, separators), e.g. es-MX, es-CR, es-ES.</summary>
+    /// <summary>Culture used for numeric separators, decimal places and dates.</summary>
     public string Culture { get; set; } = "es-MX";
 
     public static bool IsKnownCulture(string? name)

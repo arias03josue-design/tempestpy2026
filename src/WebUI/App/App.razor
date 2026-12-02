@@ -1,3 +1,5 @@
+@inject ISender Sender
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -14,7 +16,7 @@
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["Tempest.WebUI.styles.css"]" />
     <ImportMap />
-    <link rel="icon" type="image/svg+xml" href="@Assets["favicon.svg"]" />
+    <link rel="icon" href="@(_siteIconUrl ?? Assets["favicon.svg"])" />
     <HeadOutlet />
 </head>
 
@@ -25,3 +27,16 @@
 </body>
 
 </html>
+
+@code {
+    private string? _siteIconUrl;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await Sender.Send(new GetSiteIconVersionQuery());
+        if (result.IsSuccess && result.Value is { } version)
+        {
+            _siteIconUrl = $"site-icon?v={version:N}";
+        }
+    }
+}

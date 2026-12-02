@@ -23,7 +23,7 @@ services:
       ConnectionStrings__Default: "Data Source=/app/data/tempest.db"
       DataProtection__KeysPath: /app/data/keys
       Storage__UploadsPath: /app/wwwroot/uploads
-      # Store branding and price format (es-MX → $1,234.50 · es-CR → ₡ · es-ES → €)
+      # Store branding and locale for price separators and dates. Prices use ₲.
       Store__Name: ${TEMPEST_STORE_NAME:-TEMPEST}
       Store__Culture: ${TEMPEST_STORE_CULTURE:-es-MX}
       # First run only (when the Users table is empty). Then change it from /admin → Seguridad.

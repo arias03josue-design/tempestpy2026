@@ -81,6 +81,7 @@ public static class DependencyInjection
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
         app.MapAuthEndpoints();
         app.MapBackupEndpoints();
+        app.MapSiteIconEndpoint();
         app.MapHealthChecks("/healthz");
 
         return app;

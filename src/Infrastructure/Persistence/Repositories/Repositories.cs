@@ -63,5 +63,11 @@ internal sealed class StoreSettingsRepository(AppDbContext db) : IStoreSettingsR
     public Task<StoreSettings?> GetAsync(CancellationToken cancellationToken) =>
         db.StoreSettings.FirstOrDefaultAsync(settings => settings.Id == StoreSettings.SingletonId, cancellationToken);
 
+    public Task<Guid?> GetSiteIconVersionAsync(CancellationToken cancellationToken) =>
+        db.StoreSettings
+            .Where(settings => settings.Id == StoreSettings.SingletonId)
+            .Select(settings => settings.SiteIconVersion)
+            .SingleOrDefaultAsync(cancellationToken);
+
     public void Add(StoreSettings settings) => db.StoreSettings.Add(settings);
 }

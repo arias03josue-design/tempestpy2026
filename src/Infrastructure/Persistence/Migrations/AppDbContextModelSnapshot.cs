@@ -71,6 +71,12 @@ namespace Tempest.Infrastructure.Persistence.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
+                    b.Property<byte[]>("SiteIcon")
+                        .HasColumnType("BLOB");
+
+                    b.Property<Guid?>("SiteIconVersion")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("TEXT");
 

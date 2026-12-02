@@ -51,6 +51,41 @@ public sealed class UseCaseTests
     }
 
     [Fact]
+    public async Task Admin_can_replace_and_reset_the_public_site_icon()
+    {
+        var png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jLioAAAAASUVORK5CYII=");
+        await using var app = await TestApp.CreateAsync();
+
+        Assert.Null((await app.SendAsync(new GetSiteIconVersionQuery())).Value);
+        var unauthorized = await app.SendAsync(new UpdateSiteIconCommand(png));
+        Assert.Equal(ErrorType.Unauthorized, unauthorized.Error?.Type);
+
+        await app.SignInAsync();
+        Assert.True((await app.SendAsync(new UpdateSiteIconCommand(png))).IsSuccess);
+        var firstVersion = (await app.SendAsync(new GetSiteIconVersionQuery())).Value;
+        Assert.NotNull(firstVersion);
+
+        var invalid = await app.SendAsync(new UpdateSiteIconCommand("<svg></svg>"u8.ToArray()));
+        Assert.Equal(ErrorType.Validation, invalid.Error?.Type);
+        var oversized = await app.SendAsync(new UpdateSiteIconCommand(new byte[UpdateSiteIconCommand.MaxBytes + 1]));
+        Assert.Equal(ErrorType.Validation, oversized.Error?.Type);
+        Assert.Equal(firstVersion, (await app.SendAsync(new GetSiteIconVersionQuery())).Value);
+
+        app.SignOut();
+        var icon = Assert.IsType<SiteIconDto>((await app.SendAsync(new GetSiteIconQuery())).Value);
+        Assert.Equal("image/png", icon.ContentType);
+        Assert.Equal(png, icon.Content);
+
+        await app.SignInAsync();
+        Assert.True((await app.SendAsync(new UpdateSiteIconCommand(png))).IsSuccess);
+        Assert.NotEqual(firstVersion, (await app.SendAsync(new GetSiteIconVersionQuery())).Value);
+        Assert.True((await app.SendAsync(new UpdateSiteIconCommand(null))).IsSuccess);
+        Assert.Null((await app.SendAsync(new GetSiteIconQuery())).Value);
+        Assert.Null((await app.SendAsync(new GetSiteIconVersionQuery())).Value);
+    }
+
+    [Fact]
     public async Task Validation_errors_are_reported_per_field()
     {
         await using var app = await TestApp.CreateAsync();
