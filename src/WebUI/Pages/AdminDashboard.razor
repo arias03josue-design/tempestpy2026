@@ -9,6 +9,22 @@
 
 <AdminConsole @rendermode="ConsoleRenderMode" />
 
+@* Shown until the island renders (CSS hides it as soon as an element appears before it). If the
+   WebSocket to /_blazor never connects, it explains why instead of leaving a blank page. *@
+<div class="admin-boot container" role="status">
+    <span class="admin-boot__spinner" aria-hidden="true"></span>
+    <p class="admin-boot__title">Conectando con el panel…</p>
+    <div class="admin-boot__help">
+        <p><strong>El panel no logra conectarse con el servidor.</strong> Recarga la página.</p>
+        <p>
+            El panel funciona con una conexión en tiempo real (WebSocket) hacia <code>/_blazor</code>. Si la tienda está
+            detrás de Nginx u otro proxy, este debe reenviar las cabeceras <code>Upgrade</code> y <code>Connection</code>
+            (ver <code>deploy/nginx/tempest.conf</code>). La consola del navegador (F12) muestra el error exacto.
+        </p>
+        <a class="btn btn-secondary btn-sm" href="admin" data-enhance-nav="false">Reintentar</a>
+    </div>
+</div>
+
 @code {
     private static readonly IComponentRenderMode ConsoleRenderMode = new InteractiveServerRenderMode(prerender: false);
 }

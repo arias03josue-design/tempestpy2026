@@ -80,12 +80,12 @@ internal sealed class SqliteDatabaseMaintenance(
         }
         catch
         {
-            File.Delete(archivePath);
+            TryDelete(archivePath);
             throw;
         }
         finally
         {
-            work.Delete(recursive: true);
+            TryDelete(work);
         }
     }
 
@@ -123,19 +123,12 @@ internal sealed class SqliteDatabaseMaintenance(
 
                 // Safety net: the current data is kept next to the database before anything is replaced.
                 var stamp = timeProvider.GetUtcNow().UtcDateTime.ToString("yyyyMMdd-HHmmss");
-                var safetyCopy = $"before-restore-{stamp}.db";
+                var safetyCopy = $"before-restore-{stamp}-{Guid.NewGuid().ToString("N")[..6]}.db";
                 var databasePath = SqliteSnapshot.DatabasePath(db);
                 await SqliteSnapshot.CreateAsync(db, Path.Combine(Path.GetDirectoryName(databasePath)!, "backups", safetyCopy), cancellationToken);
 
                 // SQLite's online backup API rewrites the live database in place (open connections stay valid).
-                await using (var source = SqliteSnapshot.Open(candidate))
-                await using (var target = SqliteSnapshot.Open(databasePath))
-                {
-                    await source.OpenAsync(cancellationToken);
-                    await target.OpenAsync(cancellationToken);
-                    source.BackupDatabase(target);
-                }
-
+                await CopyDatabaseAsync(candidate, databasePath, cancellationToken);
                 SqliteConnection.ClearAllPools();
 
                 // Backups taken with an older version get the newer migrations applied.
@@ -154,9 +147,56 @@ internal sealed class SqliteDatabaseMaintenance(
         finally
         {
             SqliteConnection.ClearAllPools();
-            work.Delete(recursive: true);
+            TryDelete(work);
         }
     }
+
+    /// <summary>
+    /// Copies <paramref name="source"/> over the live database. A visitor's query can hold a short lock on the
+    /// live file; SQLite then reports BUSY/LOCKED, so the copy is retried a few times before giving up.
+    /// </summary>
+    private static async Task CopyDatabaseAsync(string source, string target, CancellationToken cancellationToken)
+    {
+        const int busy = 5, locked = 6, attempts = 5;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await using var from = SqliteSnapshot.Open(source);
+                await using var to = SqliteSnapshot.Open(target);
+                await from.OpenAsync(cancellationToken);
+                await to.OpenAsync(cancellationToken);
+                from.BackupDatabase(to);
+                return;
+            }
+            catch (SqliteException ex) when (ex.SqliteErrorCode is busy or locked && attempt < attempts)
+            {
+                await Task.Delay(200 * attempt, cancellationToken);
+            }
+        }
+    }
+
+    /// <summary>Temporary files must never turn a successful operation into an error (e.g. an antivirus holding them).</summary>
+    private void TryDelete(FileSystemInfo item)
+    {
+        try
+        {
+            if (item is DirectoryInfo directory)
+            {
+                directory.Delete(recursive: true);
+            }
+            else
+            {
+                item.Delete();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(ex, "Could not delete temporary {Path}; the OS will clean it up", item.FullName);
+        }
+    }
+
+    private void TryDelete(string path) => TryDelete(new FileInfo(path));
 
     /// <summary>Accepts only an intact database of this store, created by this or an older version.</summary>
     private async Task<Result<(int Products, int Users)>> InspectAsync(string candidate, CancellationToken cancellationToken)

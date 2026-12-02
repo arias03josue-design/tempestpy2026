@@ -1,0 +1,60 @@
+.admin-boot {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 5rem 0;
+    text-align: center;
+}
+
+/* The interactive console renders before this block: from then on it is no longer the first element. */
+.admin-boot:not(:first-child) {
+    display: none;
+}
+
+.admin-boot__spinner {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 3px solid rgba(0, 240, 255, 0.2);
+    border-top-color: var(--cyan);
+    border-radius: 50%;
+    animation: admin-boot-spin 0.9s linear infinite;
+}
+
+.admin-boot__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* Only appears if the panel is still not connected after 10 seconds. */
+.admin-boot__help {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    max-width: 60ch;
+    margin-top: 0.75rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgba(255, 181, 71, 0.4);
+    border-radius: var(--radius);
+    background: rgba(255, 181, 71, 0.08);
+    color: var(--text);
+    font-size: 0.92rem;
+    opacity: 0;
+    animation: admin-boot-reveal 0.4s ease 10s forwards;
+}
+
+.admin-boot__help p {
+    margin: 0;
+}
+
+@keyframes admin-boot-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes admin-boot-reveal {
+    to { opacity: 1; }
+}

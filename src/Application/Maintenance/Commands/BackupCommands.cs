@@ -68,7 +68,14 @@ internal sealed class RestoreBackupCommandHandler(IDatabaseMaintenance maintenan
         }
         finally
         {
-            File.Delete(temporary);
+            try
+            {
+                File.Delete(temporary);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Best effort: a leftover file in the temp folder must not fail a completed restore.
+            }
         }
     }
 }

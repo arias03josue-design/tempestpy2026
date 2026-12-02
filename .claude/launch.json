@@ -1,0 +1,22 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tempest-webui",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/WebUI/WebUI.csproj", "--launch-profile", "http"],
+      "port": 5080
+    },
+    {
+      "name": "tempest-webui-skeletons",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run", "--project", "src/WebUI/WebUI.csproj", "--no-launch-profile", "--",
+        "--urls", "http://localhost:5090",
+        "--environment", "Development",
+        "--Diagnostics:SimulatedQueryLatencyMs=1500"
+      ],
+      "port": 5090
+    }
+  ]
+}

@@ -255,6 +255,9 @@ también el archivo `.env` del servidor (no está en git).
 
 ### Notas
 
+- Si `/admin` se queda en «Conectando con el panel…», ejecuta
+  `sudo bash deploy/diagnose.sh https://tienda.tudominio.com` en el VPS. Comprueba la carga del script de Blazor,
+  la negociación de SignalR y el WebSocket, tanto en el contenedor como a través de Nginx.
 - Usa un **subdominio**: servir la app bajo una ruta (`tudominio.com/tienda`) requiere configurar `PathBase`.
 - Si Nginx corre dentro de un contenedor, únelo a la red de este compose y usa `proxy_pass http://tempest-store:80`.
 - Las claves de Data Protection se guardan sin cifrar dentro del volumen (aviso en el log al iniciar); para

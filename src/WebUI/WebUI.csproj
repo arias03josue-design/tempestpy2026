@@ -8,6 +8,12 @@
   <PropertyGroup>
     <!-- .NET 10: NavigationManager.NavigateTo during static SSR issues a redirect instead of throwing. -->
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!--
+      Always ship Blazor's framework assets (_framework/blazor.web.js). The SDK otherwise decides it at restore
+      time by looking for .razor files, and the Dockerfile restores with only the .csproj files (layer caching):
+      the image would build without the script and the interactive admin panel would stay blank.
+    -->
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
   </PropertyGroup>
 
   <ItemGroup>
